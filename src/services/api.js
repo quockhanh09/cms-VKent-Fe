@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'https://cms-vkent-be.onrender.com/api';
+const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : 'https://cms-vkent-be.onrender.com/api');
 
 async function request(path, options = {}) {
   const token = localStorage.getItem('vkent_token');
