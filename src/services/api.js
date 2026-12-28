@@ -23,7 +23,7 @@ export const api = {
   get: (path) => request(path, { method: 'GET' }),
   post: (path, body) => request(path, { method: 'POST', body: JSON.stringify(body) }),
   put: (path, body) => request(path, { method: 'PUT', body: JSON.stringify(body) }),
-  delete: (path) => request(path, { method: 'DELETE' }),
+  delete: (path, options = {}) => request(path, { method: 'DELETE', ...options }),
 };
 
 export const authApi = {
@@ -166,3 +166,47 @@ export const auditApi = {
     return api.get(`/audit${qs ? '?' + qs : ''}`);
   },
 };
+
+export const financeApi = {
+  budgets: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return api.get(`/finance/budgets${qs ? '?' + qs : ''}`);
+  },
+  budget: (id) => api.get(`/finance/budgets/${id}`),
+  createBudget: (data) => api.post('/finance/budgets', data),
+  updateBudget: (id, data) => api.put(`/finance/budgets/${id}`, data),
+  approveBudget: (id, data) => api.put(`/finance/budgets/${id}/approve`, data),
+  deleteBudget: (id, data) => api.delete(`/finance/budgets/${id}`, { body: JSON.stringify(data), headers: { 'Content-Type': 'application/json' } }),
+  exportBudgets: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    const token = localStorage.getItem('vkent_token');
+    return fetch(`${API_BASE}/finance/budgets/export${qs ? '?' + qs : ''}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  },
+  transactions: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return api.get(`/finance/transactions${qs ? '?' + qs : ''}`);
+  },
+  createTransaction: (data) => api.post('/finance/transactions', data),
+  updateTransaction: (id, data) => api.put(`/finance/transactions/${id}`, data),
+  deleteTransaction: (id, data) => api.delete(`/finance/transactions/${id}`, { body: JSON.stringify(data), headers: { 'Content-Type': 'application/json' } }),
+  openingBalances: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return api.get(`/finance/opening-balances${qs ? '?' + qs : ''}`);
+  },
+  setOpeningBalance: (data) => api.put('/finance/opening-balances', data),
+  closePeriod: (id, data) => api.put(`/finance/periods/${id}/close`, data),
+  categories: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return api.get(`/finance/categories${qs ? '?' + qs : ''}`);
+  },
+  createCategory: (data) => api.post('/finance/categories', data),
+  updateCategory: (id, data) => api.put(`/finance/categories/${id}`, data),
+  deleteCategory: (id) => api.delete(`/finance/categories/${id}`),
+  audit: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return api.get(`/finance/audit${qs ? '?' + qs : ''}`);
+  },
+};
+

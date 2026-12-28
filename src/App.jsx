@@ -5,7 +5,12 @@ import Login from './components/Login'
 import Sidebar from './components/Sidebar'
 import Header from './components/Header'
 import DashboardHome from './components/DashboardHome'
-import FinanceView from './components/FinanceView'
+import FinanceDashboard from './components/FinanceDashboard'
+import FinanceBudget from './components/FinanceBudget'
+import FinanceTransactions from './components/FinanceTransactions'
+import FinanceBalance from './components/FinanceBalance'
+import FinanceCategories from './components/FinanceCategories'
+import FinanceAudit from './components/FinanceAudit'
 import HRView from './components/HRView'
 import UserManagement from './components/UserManagement'
 import RoleManagement from './components/RoleManagement'
@@ -73,7 +78,12 @@ function App() {
 
         <main className="page-content">
           {activeTab === 'home' && <DashboardHome setActiveTab={setActiveTab} />}
-          {activeTab === 'finance' && <FinanceView searchQuery={searchQuery} theme={theme} />}
+          {activeTab === 'finance-dashboard' && <FinanceDashboard searchQuery={searchQuery} theme={theme} />}
+          {activeTab === 'finance-budget' && <FinanceBudget searchQuery={searchQuery} theme={theme} />}
+          {activeTab === 'finance-transactions' && <FinanceTransactions searchQuery={searchQuery} theme={theme} />}
+          {activeTab === 'finance-balance' && <FinanceBalance searchQuery={searchQuery} theme={theme} />}
+          {activeTab === 'finance-categories' && <FinanceCategories searchQuery={searchQuery} theme={theme} />}
+          {activeTab === 'finance-audit' && <FinanceAudit searchQuery={searchQuery} theme={theme} />}
           {activeTab === 'hr' && <HRView searchQuery={searchQuery} />}
           {activeTab === 'notifications' && <NotificationsView />}
           {activeTab === 'documents' && <DocumentsView />}

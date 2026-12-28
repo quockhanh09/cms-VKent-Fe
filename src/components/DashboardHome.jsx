@@ -29,7 +29,7 @@ export default function DashboardHome({ setActiveTab }) {
 
       {/* 4 khối chính khớp bản vẽ tay */}
       <div className="grid-2">
-        <div className="card stat-card" onClick={() => setActiveTab('finance')}>
+        <div className="card stat-card" onClick={() => setActiveTab('finance-dashboard')}>
           <div className="stat-card-top">
             <span className="stat-title">Tài chính</span>
             <div className="stat-icon">

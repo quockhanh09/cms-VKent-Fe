@@ -3,6 +3,12 @@ import { useAuth } from '../contexts/AuthContext'
 const TAB_TITLES = {
   home: 'Trang chủ',
   finance: 'Tài chính',
+  'finance-dashboard': 'Trang chủ Tài chính',
+  'finance-budget': 'Dự toán',
+  'finance-transactions': 'Thu - chi',
+  'finance-balance': 'Số dư đầu kỳ - cuối kỳ',
+  'finance-categories': 'Danh mục',
+  'finance-audit': 'Nhật ký sửa đổi',
   hr: 'Nhân sự',
   notifications: 'Thông báo',
   documents: 'Tài liệu',
