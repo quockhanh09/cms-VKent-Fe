@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { notificationsApi, documentsApi, usersApi, rolesApi, branchesApi } from '../services/api'
+import { AttendanceCalendar } from './AttendanceCalendar'
 
 export function NotificationsView() {
   const [items, setItems] = useState([])
@@ -184,34 +185,39 @@ export function ProfileView() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: 640 }}>
-      <h2 className="section-title" style={{ marginBottom: 16 }}>Thông tin tài khoản cá nhân</h2>
-      <form onSubmit={handleSave}>
-        <div className="form-group">
-          <label>Họ và tên</label>
-          <input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
-        </div>
-        <div className="form-group">
-          <label>Email công việc</label>
-          <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-        </div>
-        <div className="form-group">
-          <label>Số điện thoại</label>
-          <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-        </div>
-        <div className="form-group">
-          <label>Vai trò</label>
-          <input defaultValue={user?.is_system ? 'System Admin' : 'User'} disabled />
-        </div>
-        <button type="submit" className="btn-primary" disabled={saving}>
-          {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
-        </button>
-        {message && (
-          <div style={{ marginTop: 12, fontSize: 13, color: message.includes('thành công') ? 'var(--success-text)' : 'var(--danger-text)' }}>
-            {message}
+    <div className="profile-layout">
+      <div className="profile-attendance">
+        <AttendanceCalendar />
+      </div>
+      <div className="card profile-info" style={{ maxWidth: 640 }}>
+        <h2 className="section-title" style={{ marginBottom: 16 }}>Thông tin tài khoản cá nhân</h2>
+        <form onSubmit={handleSave}>
+          <div className="form-group">
+            <label>Họ và tên</label>
+            <input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
           </div>
-        )}
-      </form>
+          <div className="form-group">
+            <label>Email công việc</label>
+            <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          </div>
+          <div className="form-group">
+            <label>Số điện thoại</label>
+            <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+          </div>
+          <div className="form-group">
+            <label>Vai trò</label>
+            <input defaultValue={user?.is_system ? 'System Admin' : 'User'} disabled />
+          </div>
+          <button type="submit" className="btn-primary" disabled={saving}>
+            {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
+          </button>
+          {message && (
+            <div style={{ marginTop: 12, fontSize: 13, color: message.includes('thành công') ? 'var(--success-text)' : 'var(--danger-text)' }}>
+              {message}
+            </div>
+          )}
+        </form>
+      </div>
     </div>
   )
 }

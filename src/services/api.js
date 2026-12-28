@@ -144,6 +144,12 @@ export const hrApi = {
   createPosition: (data) => api.post('/hr/positions', data),
 };
 
+export const attendanceApi = {
+  list: (month) => api.get(`/attendance${month ? `?month=${month}` : ''}`),
+  checkIn: () => api.post('/attendance/check-in', {}),
+  checkOut: () => api.post('/attendance/check-out', {}),
+};
+
 export const modulePermissionApi = {
   list: () => api.get('/module-permissions'),
   matrix: () => api.get('/module-permissions/matrix'),
