@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { staffApi, hrApi } from '../services/api'
+import { staffApi, hrApi, auditApi } from '../services/api'
 
 const LANG = {
   vi: {
@@ -153,12 +153,15 @@ export default function HRView({ searchQuery }) {
   const [leaveForm, setLeaveForm] = useState({ staff_id: '', leave_type: 'annual', start_date: '', end_date: '', reason: '' })
   const [assetForm, setAssetForm] = useState({ staff_id: '', asset_name: '', asset_code: '', handover_date: '' })
   const [report, setReport] = useState(null)
+  const [history, setHistory] = useState([])
   const t = LANG[lang]
 
   const load = async () => {
     try {
       const data = await staffApi.list()
       setStaff(data.data || [])
+      const h = await auditApi.list({ resource: 'hr', limit: 5 })
+      setHistory(h.data || [])
     } catch (err) {
       console.error(err)
     } finally {
@@ -199,6 +202,7 @@ export default function HRView({ searchQuery }) {
       })
       setForm({ full_name: '', role: '', dept: '', email: '', phone: '', status: 'Thử việc' })
       setShowModal(false)
+      alert('Thêm nhân sự thành công')
       load()
     } catch (err) {
       alert(err.message)
@@ -428,6 +432,14 @@ export default function HRView({ searchQuery }) {
           </div>
         </div>
       )}
+
+      <div style={{ position: 'fixed', bottom: 16, left: 16, zIndex: 9999, maxWidth: 320, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {history.slice(0, 3).map((h) => (
+          <div key={h.id} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8, padding: 10, fontSize: 12, boxShadow: '0 4px 12px rgba(0,0,0,.15)' }}>
+            <strong>{h.action}</strong> {h.resource} {h.resource_id}
+          </div>
+        ))}
+      </div>
 
       {detail && (
         <div className="modal-overlay" onClick={() => setDetail(null)}>

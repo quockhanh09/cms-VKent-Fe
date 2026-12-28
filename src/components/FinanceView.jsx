@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { auditApi, notificationsApi } from '../services/api'
 
 const TRANSACTIONS = [
   { id: 'TC-101', title: 'Thu phí bản quyền quý IV', type: 'Thu', amount: '420.000.000 ₫', date: '20/12/2026', status: 'Hoàn tất' },
@@ -18,6 +19,63 @@ const MONTHLY_DATA = [
 
 export default function FinanceView({ searchQuery, theme }) {
   const [filter, setFilter] = useState('all')
+  const [history, setHistory] = useState([])
+  const [notifications, setNotifications] = useState([])
+  const [notifLoading, setNotifLoading] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
+  const [showNotifForm, setShowNotifForm] = useState(false)
+  const [notifForm, setNotifForm] = useState({ title: '', content: '', type: 'info' })
+  const [notifMessage, setNotifMessage] = useState('')
+
+  const loadNotifications = async () => {
+    setNotifLoading(true)
+    try {
+      const data = await notificationsApi.list({ limit: 10 })
+      const items = data.data || []
+      setNotifications(items)
+      setUnreadCount(items.filter((n) => !n.is_read).length)
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setNotifLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    auditApi.list({ resource: 'finance', limit: 5 }).then((r) => setHistory(r.data || [])).catch(() => {})
+    loadNotifications()
+  }, [])
+
+  const handleMarkRead = async (id) => {
+    try {
+      await notificationsApi.markAsRead(id)
+      await loadNotifications()
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const handleMarkAllRead = async () => {
+    try {
+      await notificationsApi.markAllAsRead()
+      await loadNotifications()
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const handleSaveNotif = async (e) => {
+    e.preventDefault()
+    setNotifMessage('')
+    try {
+      await notificationsApi.create(notifForm)
+      setShowNotifForm(false)
+      setNotifForm({ title: '', content: '', type: 'info' })
+      await loadNotifications()
+    } catch (err) {
+      setNotifMessage(err.message || 'Tạo thông báo thất bại')
+    }
+  }
 
   const filtered = TRANSACTIONS.filter((t) => {
     const matchFilter = filter === 'all' || t.type === filter
@@ -117,7 +175,78 @@ export default function FinanceView({ searchQuery, theme }) {
           </table>
         </div>
       </div>
+
+      <div className="card">
+        <div className="section-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h2 className="section-title">Thông báo tài chính ({unreadCount} chưa đọc)</h2>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" className="btn-secondary" onClick={handleMarkAllRead} disabled={notifLoading}>
+              Đánh dấu tất cả đã đọc
+            </button>
+            <button type="button" className="btn-primary" onClick={() => setShowNotifForm(true)}>
+              + Thêm thông báo
+            </button>
+          </div>
+        </div>
+        {notifLoading ? (
+          <div style={{ padding: 16, color: 'var(--text-muted)', textAlign: 'center' }}>Đang tải...</div>
+        ) : (
+          <div className="notif-list" style={{ maxHeight: 300, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--bg-app)' }}>
+            {notifications.length === 0 ? (
+              <div style={{ padding: 16, color: 'var(--text-muted)', textAlign: 'center' }}>Chưa có thông báo</div>
+            ) : (
+              notifications.map((n) => (
+                <div key={n.id} className="notif-row" style={{ cursor: 'pointer', borderBottom: '1px solid var(--border)', padding: 10 }} onClick={() => handleMarkRead(n.id)}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: 8 }}>
+                    <div style={{ flex: 1 }}>
+                      <div className="notif-title" style={{ fontWeight: 600, color: 'var(--text-main)' }}>{n.title}</div>
+                      <div className="notif-desc" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{n.content || ''}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+                        {new Date(n.created_at).toLocaleString('vi-VN')} {n.type && <span style={{ marginLeft: 6, textTransform: 'uppercase', fontSize: 10 }}>{n.type}</span>}
+                      </div>
+                    </div>
+                    {!n.is_read && <span className="badge badge-warning" style={{ fontSize: 11, padding: '2px 6px' }}>Chưa đọc</span>}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+
+      {showNotifForm && (
+        <div className="modal-overlay" onClick={() => setShowNotifForm(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
+            <h3 style={{ marginTop: 0 }}>Thêm thông báo</h3>
+            <form onSubmit={handleSaveNotif}>
+              <div className="form-group">
+                <label>Tiêu đề</label>
+                <input required value={notifForm.title} onChange={(e) => setNotifForm({ ...notifForm, title: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>Nội dung</label>
+                <textarea value={notifForm.content} onChange={(e) => setNotifForm({ ...notifForm, content: e.target.value })} rows={3} />
+              </div>
+              <div className="form-group">
+                <label>Loại</label>
+                <select value={notifForm.type} onChange={(e) => setNotifForm({ ...notifForm, type: e.target.value })}>
+                  <option value="info">Thông tin</option>
+                  <option value="warning">Cảnh báo</option>
+                  <option value="success">Thành công</option>
+                  <option value="error">Lỗi</option>
+                </select>
+              </div>
+              <div className="form-actions">
+                <button type="button" className="btn-secondary" onClick={() => setShowNotifForm(false)}>Hủy</button>
+                <button type="submit" className="btn-primary" disabled={notifLoading}>
+                  {notifLoading ? 'Đang lưu...' : 'Tạo'}
+                </button>
+              </div>
+              {notifMessage && <div style={{ marginTop: 8, color: 'var(--danger-text)', fontSize: 13 }}>{notifMessage}</div>}
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
-
