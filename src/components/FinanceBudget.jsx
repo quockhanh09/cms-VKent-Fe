@@ -32,8 +32,12 @@ export default function FinanceBudget({ searchQuery, theme }) {
   const load = async () => {
     setLoading(true)
     try {
-      const [bRes] = await Promise.all([financeApi.budgets({ search: searchQuery })])
+      const [bRes, pRes] = await Promise.all([
+        financeApi.budgets({ search: searchQuery }),
+        financeApi.periods(),
+      ])
       setBudgets(bRes.data || [])
+      setPeriods(pRes.data || [])
     } catch (e) {
       console.error(e)
     } finally {
@@ -224,6 +228,15 @@ export default function FinanceBudget({ searchQuery, theme }) {
               <div className="form-group">
                 <label>Tên khoản dự toán</label>
                 <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>Kỳ kế toán</label>
+                <select value={form.period_id} onChange={(e) => setForm({ ...form, period_id: e.target.value })} required>
+                  <option value="">-- Chọn kỳ --</option>
+                  {periods.map((p) => (
+                    <option key={p.id} value={p.id}>{p.code} - {p.name} ({p.status})</option>
+                  ))}
+                </select>
               </div>
               <div className="form-group" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>

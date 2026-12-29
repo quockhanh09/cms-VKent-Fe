@@ -195,6 +195,7 @@ export const auditApi = {
 };
 
 export const financeApi = {
+  periods: () => api.get('/finance/periods'),
   budgets: (params = {}) => {
     const qs = new URLSearchParams(params).toString();
     return api.get(`/finance/budgets${qs ? '?' + qs : ''}`);
