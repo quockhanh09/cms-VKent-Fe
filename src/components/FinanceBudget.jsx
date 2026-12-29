@@ -241,7 +241,7 @@ export default function FinanceBudget({ searchQuery, theme }) {
               <div className="form-group" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
                   <label>Ngày lập</label>
-                  <input type="date" value={form.planned_payment_date} onChange={(e) => setForm({ ...form, planned_payment_date: e.target.value })} />
+                  <input type="text" readOnly value={new Date().toLocaleDateString('vi-VN')} style={{ background: 'var(--bg-muted)', cursor: 'default' }} />
                 </div>
                 <div>
                   <label>Phòng ban</label>
