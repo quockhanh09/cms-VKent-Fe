@@ -41,18 +41,23 @@ export default function UserManagement() {
 
   const load = async () => {
     try {
-      const [u, r, b, s, m] = await Promise.all([
+      const [u, r, b, s] = await Promise.all([
         usersApi.list(),
         rolesApi.list(),
         branchesApi.list(),
         staffApi.list(),
-        financeModulePermissionApi.matrix(),
       ])
       setUsers(u.data || [])
       setRoles(r.data || [])
       setBranches(b.data || [])
       setStaffList((s.data || []).filter((st) => !st.user_id))
-      setPermMatrix(m.data || { users: [], modules: [] })
+      try {
+        const m = await financeModulePermissionApi.matrix()
+        setPermMatrix(m.data || { users: [], modules: [] })
+      } catch (err) {
+        console.error(err)
+        setPermMatrix({ users: [], modules: [] })
+      }
     } catch (err) {
       console.error(err)
     } finally {
@@ -223,9 +228,9 @@ export default function UserManagement() {
               const isSystem = u.is_system === true || u.is_immutable === true
               const userPerms = permMatrix.users.find((x) => x.id === u.id)
               const permSummary = userPerms
-                ? userPerms.module_permissions
+                ? userPerms.finance_module_permissions
                     .filter((mp) => mp.permission_level !== 'none')
-                    .map((mp) => `${mp.branch_code}: ${PERM_LABELS[mp.permission_level]}`)
+                    .map((mp) => `${mp.module_key}: ${PERM_LABELS[mp.permission_level]}`)
                     .join(', ')
                 : '-'
               return (
