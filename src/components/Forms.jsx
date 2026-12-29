@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useAuth } from '../contexts/AuthContext'
 import { formsApi } from '../services/api'
 
 const FILE_TYPE_LABEL = { pdf: 'PDF', word: 'Word', excel: 'Excel', other: 'Khác' }
@@ -14,9 +15,12 @@ const emptyForm = () => ({
   version: '1.0',
   status: 'active',
   file: null,
+  uploader_name: '',
+  updated_at: null,
 })
 
 export default function Forms() {
+  const { user } = useAuth()
   const [forms, setForms] = useState([])
   const [groups, setGroups] = useState([])
   const [loading, setLoading] = useState(true)
@@ -66,6 +70,8 @@ export default function Forms() {
       version: item.version || '1.0',
       status: item.status || 'active',
       file: null,
+      uploader_name: item.uploader_name || '-',
+      updated_at: item.updated_at || item.created_at,
     })
     setMessage('')
     setOpenForm(true)
@@ -218,17 +224,14 @@ export default function Forms() {
             </div>
             <form onSubmit={handleSubmit}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-                <div className="form-group">
-                  <label>Mã biểu mẫu *</label>
-                  <input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} disabled={!!editing} />
-                  {editing && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Mã không thể thay đổi sau khi tạo</div>}
-                </div>
                 <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                   <label>Tên biểu mẫu *</label>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Tên văn bản hoặc file mẫu</p>
                   <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                 </div>
                 <div className="form-group">
                   <label>Nhóm biểu mẫu *</label>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Tài chính, nhân sự, hành chính...</p>
                   <select required value={form.group_name} onChange={(e) => setForm({ ...form, group_name: e.target.value })}>
                     <option value="">-- Chọn nhóm --</option>
                     <option value="Tài chính">Tài chính</option>
@@ -236,23 +239,43 @@ export default function Forms() {
                     <option value="Hành chính">Hành chính</option>
                   </select>
                 </div>
+                <div className="form-group">
+                  <label>Mã biểu mẫu *</label>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Mã định danh riêng</p>
+                  <input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} disabled={!!editing} />
+                  {editing && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Mã không thể thay đổi sau khi tạo</div>}
+                </div>
                 <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-                  <label>Mô tả / mục đích và trường hợp sử dụng</label>
+                  <label>Mô tả</label>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Mục đích và trường hợp sử dụng</p>
                   <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} />
                 </div>
-                <div className="form-group">
-                  <label>File biểu mẫu * (Word, Excel, PDF)</label>
+                <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                  <label>File biểu mẫu *</label>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Tải lên Word, Excel, PDF</p>
                   <input type="file" accept=".pdf,.docx,.doc,.xlsx,.xls" onChange={handleFileChange} />
                   {form.file && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{form.file.name}</div>}
                   {!editing && !form.file && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Bắt buộc tải lên file mẫu</div>}
                 </div>
                 <div className="form-group">
                   <label>Phiên bản</label>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Phiên bản hiện tại của biểu mẫu</p>
                   <input value={form.version} onChange={(e) => setForm({ ...form, version: e.target.value })} />
+                </div>
+                <div className="form-group">
+                  <label>Người tải lên</label>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Người đăng tải biểu mẫu</p>
+                  <input readOnly value={editing ? (form.uploader_name || '-') : (user?.full_name || '-')} />
+                </div>
+                <div className="form-group">
+                  <label>Ngày cập nhật</label>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>Ngày cập nhật gần nhất</p>
+                  <input readOnly value={editing ? (form.updated_at ? new Date(form.updated_at).toLocaleDateString('vi-VN') : '-') : new Date().toLocaleDateString('vi-VN')} />
                 </div>
                 <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <input type="checkbox" checked={form.status !== 'inactive'} onChange={(e) => setForm({ ...form, status: e.target.checked ? 'active' : 'inactive' })} />
                   <span>Đang sử dụng</span>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 6, marginTop: 2 }}>Đang sử dụng / Ngừng sử dụng</p>
                 </div>
               </div>
 
