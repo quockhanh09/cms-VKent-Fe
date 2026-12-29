@@ -229,20 +229,26 @@ export const financeApi = {
     return api.get(`/finance/categories${qs ? '?' + qs : ''}`);
   },
   createCategory: (formData) => {
-    const token = localStorage.getItem('vkent_token');
-    return fetch(`${API_BASE}/finance/categories`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-      body: formData,
-    }).then((r) => r.json());
+    if (formData instanceof FormData) {
+      const token = localStorage.getItem('vkent_token');
+      return fetch(`${API_BASE}/finance/categories`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      }).then((r) => r.json());
+    }
+    return api.post('/finance/categories', formData);
   },
   updateCategory: (id, formData) => {
-    const token = localStorage.getItem('vkent_token');
-    return fetch(`${API_BASE}/finance/categories/${id}`, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${token}` },
-      body: formData,
-    }).then((r) => r.json());
+    if (formData instanceof FormData) {
+      const token = localStorage.getItem('vkent_token');
+      return fetch(`${API_BASE}/finance/categories/${id}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      }).then((r) => r.json());
+    }
+    return api.put(`/finance/categories/${id}`, formData);
   },
   deleteCategory: (id) => api.delete(`/finance/categories/${id}`),
   audit: (params = {}) => {
