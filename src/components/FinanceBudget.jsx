@@ -237,7 +237,7 @@ export default function FinanceBudget({ searchQuery, theme }) {
                 <select value={form.period_id} onChange={(e) => setForm({ ...form, period_id: e.target.value })} required>
                   <option value="">-- Chọn kỳ --</option>
                   {periods.map((p) => (
-                    <option key={p.id} value={p.id}>{p.code} - {p.name} ({p.status})</option>
+                    <option key={p.id} value={p.id}>{p.name} ({p.status})</option>
                   ))}
                 </select>
               </div>
