@@ -21,6 +21,7 @@ export default function FinanceTransactions({ searchQuery, theme }) {
     contact_name: '', created_by: '', reason: '', note: ''
   })
   const [attachments, setAttachments] = useState([])
+  const [newAttachment, setNewAttachment] = useState({ doc_type: '', drive_url: '' })
   const [departments, setDepartments] = useState([])
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
@@ -53,6 +54,7 @@ export default function FinanceTransactions({ searchQuery, theme }) {
     setType(t)
     setForm({ code: '', title: '', type: t, category_id: '', department: '', amount: '', payment_date: '', account_id: '', method: 'cash', linked_budget_id: '', contact_name: '', created_by: user?.full_name || '', reason: '', note: '' })
     setAttachments([])
+    setNewAttachment({ doc_type: '', drive_url: '' })
     setMessage('')
     setOpenDrawer(true)
   }
@@ -61,7 +63,7 @@ export default function FinanceTransactions({ searchQuery, theme }) {
     setEditing(t)
     setType(t.type)
     setForm({ ...t, reason: '' })
-    setAttachments([])
+    setAttachments(t.attachments || [])
     setMessage('')
     setOpenDrawer(true)
   }
@@ -85,6 +87,7 @@ export default function FinanceTransactions({ searchQuery, theme }) {
         amount: form.amount, payment_date: form.payment_date, account_id: form.account_id,
         method: form.method, linked_budget_id: form.linked_budget_id, contact_name: form.contact_name,
         created_by: form.created_by || user?.id, reason: form.reason || 'Lập phiếu thu/chi',
+        attachments,
       }
       if (editing) {
         await financeApi.updateTransaction(editing.id, { ...payload, reason: form.reason || 'Cập nhật phiếu thu/chi' })
@@ -98,7 +101,13 @@ export default function FinanceTransactions({ searchQuery, theme }) {
     } finally { setSaving(false) }
   }
 
-  const addAttachment = () => { }
+  const addAttachment = () => {
+    if (!newAttachment.doc_type && !newAttachment.drive_url) return
+    setAttachments(prev => [...prev, newAttachment])
+    setNewAttachment({ doc_type: '', drive_url: '' })
+  }
+
+  const removeAttachment = (idx) => setAttachments(prev => prev.filter((_, i) => i !== idx))
 
   if (loading) return <div className="card">Đang tải...</div>
 
@@ -236,10 +245,20 @@ export default function FinanceTransactions({ searchQuery, theme }) {
               <div className="form-group">
                 <label>Chứng từ đính kèm (nhiều file: loại chứng từ + link)</label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 8, marginTop: 4 }}>
-                  <input value="" placeholder="Loại chứng từ" style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)' }} />
-                  <input value="" placeholder="Link Google Drive" style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)' }} />
+                  <input value={newAttachment.doc_type} placeholder="Loại chứng từ" style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)' }} onChange={(e) => setNewAttachment({ ...newAttachment, doc_type: e.target.value })} />
+                  <input value={newAttachment.drive_url} placeholder="Link Google Drive" style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)' }} onChange={(e) => setNewAttachment({ ...newAttachment, drive_url: e.target.value })} />
                   <button type="button" className="btn-secondary" style={{ padding: '6px 10px', fontSize: 12 }} onClick={addAttachment}>+</button>
                 </div>
+                {attachments.length > 0 && (
+                  <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {attachments.map((a, idx) => (
+                      <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+                        <span style={{ flex: 1 }}>{a.doc_type || '(loại trống)'} {a.drive_url ? <>— <a href={a.drive_url} target="_blank" rel="noreferrer">link</a></> : ''}</span>
+                        <button type="button" className="btn-secondary" style={{ padding: '2px 8px', fontSize: 11, color: 'var(--danger-text)' }} onClick={() => removeAttachment(idx)}>Xóa</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Liên kết mục 07 Danh mục &gt; Loại chứng từ / Hồ sơ; hỗ trợ tải lên Drive &amp; gắn link Google Drive</div>
               </div>
               <div className="form-group">
