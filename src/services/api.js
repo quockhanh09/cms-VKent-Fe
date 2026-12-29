@@ -111,6 +111,26 @@ export const documentsApi = {
   delete: (id) => api.delete(`/documents/${id}`),
 };
 
+export const formsApi = {
+  list: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return api.get(`/forms${qs ? '?' + qs : ''}`);
+  },
+  get: (id) => api.get(`/forms/${id}`),
+  groups: () => api.get('/forms/groups'),
+  upload: (formData) => {
+    const token = localStorage.getItem('vkent_token');
+    return fetch(`${API_BASE}/forms`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
+    }).then((r) => r.json());
+  },
+  update: (id, data) => api.put(`/forms/${id}`, data),
+  download: (id) => `${API_BASE}/forms/${id}/download`,
+  delete: (id) => api.delete(`/forms/${id}`),
+};
+
 export const staffApi = {
   list: (params = {}) => {
     const qs = new URLSearchParams(params).toString();

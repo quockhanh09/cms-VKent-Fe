@@ -14,12 +14,12 @@ import FinanceAudit from './components/FinanceAudit'
 import HRView from './components/HRView'
 import Loans from './components/Loans'
 import FixedAssets from './components/FixedAssets'
+import Forms from './components/Forms'
 import UserManagement from './components/UserManagement'
 import RoleManagement from './components/RoleManagement'
 import BranchManagement from './components/BranchManagement'
 import {
   NotificationsView,
-  DocumentsView,
   ProfileView,
   SecurityView,
   AdminPermissionsView,
@@ -91,6 +91,7 @@ function App() {
 
   const canSeeLoans = isSystemUser() || hasPermission('loan.read')
   const canSeeAssets = isSystemUser() || hasPermission('asset.read')
+  const canSeeForms = isSystemUser() || hasPermission('forms.read')
 
   if (loading) {
     return (
@@ -150,7 +151,10 @@ function App() {
           )}
           {activeTab === 'hr' && <HRView searchQuery={searchQuery} />}
           {activeTab === 'notifications' && <NotificationsView />}
-          {activeTab === 'documents' && <DocumentsView />}
+          {canSeeForms && activeTab === 'documents' && <Forms />}
+          {!canSeeForms && activeTab === 'documents' && (
+            <div className="card">Bạn không có quyền truy cập trang Biểu mẫu.</div>
+          )}
           {activeTab === 'profile' && <ProfileView />}
           {activeTab === 'security' && <SecurityView />}
           {activeTab === 'admin' && <AdminPermissionsView />}

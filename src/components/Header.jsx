@@ -13,7 +13,7 @@ const TAB_TITLES = {
   'finance-audit': 'Nhật ký sửa đổi',
   hr: 'Nhân sự',
   notifications: 'Thông báo',
-  documents: 'Tài liệu',
+  documents: 'Biểu mẫu',
   profile: 'Thông tin tài khoản',
   security: 'Bảo mật tài khoản',
   admin: 'Quản trị hệ thống & Phân quyền',

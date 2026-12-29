@@ -8,6 +8,7 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, onClose }) {
   const [openAccount, setOpenAccount] = useState(true)
 
   const canSeeFinance = isSystemUser() || hasPermission('finance.view') || hasPermission('loan.read') || hasPermission('asset.read')
+  const canSeeForms = isSystemUser() || hasPermission('forms.read')
 
   useEffect(() => {
     if (activeTab.startsWith('finance-') || activeTab === 'roles') setOpenBusiness(true)
@@ -134,19 +135,21 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, onClose }) {
             </span>
           </button>
 
-          <button
-            type="button"
-            className={`nav-item ${activeTab === 'documents' ? 'active' : ''}`}
-            onClick={() => handleSelect('documents')}
-          >
-            <span className="nav-item-left">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-              Tài liệu
-            </span>
-          </button>
+          {canSeeForms && (
+            <button
+              type="button"
+              className={`nav-item ${activeTab === 'documents' ? 'active' : ''}`}
+              onClick={() => handleSelect('documents')}
+            >
+              <span className="nav-item-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                Biểu mẫu
+              </span>
+            </button>
+          )}
 
           {/* Tài khoản cá nhân */}
           <button
