@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
-import { financeApi } from '../services/api'
+import { financeApi, branchesApi } from '../services/api'
 import { moneyFmt, moneyParse } from '../utils/money'
 
 const CURRENCY = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 })
@@ -21,6 +21,7 @@ export default function FinanceTransactions({ searchQuery, theme }) {
     contact_name: '', created_by: '', reason: '', note: ''
   })
   const [attachments, setAttachments] = useState([])
+  const [departments, setDepartments] = useState([])
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [totals, setTotals] = useState({ thu: 0, chi: 0 })
@@ -37,7 +38,12 @@ export default function FinanceTransactions({ searchQuery, theme }) {
         thu: data.filter(t => t.type === 'Thu').reduce((s, t) => s + Number(t.amount || 0), 0),
         chi: data.filter(t => t.type === 'Chi').reduce((s, t) => s + Number(t.amount || 0), 0),
       })
-    } catch (e) { console.error(e) } finally { setLoading(false) }
+    } catch (e) { console.error(e) }
+    try {
+      const dRes = await branchesApi.list()
+      setDepartments(dRes.data || [])
+    } catch (e) { console.error(e) }
+    setLoading(false)
   }
 
   useEffect(() => { load() }, [searchQuery])
@@ -216,7 +222,12 @@ export default function FinanceTransactions({ searchQuery, theme }) {
               </div>
               <div className="form-group">
                 <label>Phòng ban</label>
-                <input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} />
+                <select value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })}>
+                  <option value="">-- Chọn phòng ban --</option>
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.name}>{d.name}</option>
+                  ))}
+                </select>
               </div>
               <div className="form-group">
                 <label>Người lập phiếu</label>
