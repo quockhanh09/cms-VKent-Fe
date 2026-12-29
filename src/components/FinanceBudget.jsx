@@ -13,6 +13,7 @@ export default function FinanceBudget({ searchQuery, theme }) {
   const canDelete = hasPermission('budget.delete')
 
   const [periods, setPeriods] = useState([])
+  const [departments, setDepartments] = useState([])
   const [budgets, setBudgets] = useState([])
   const [loading, setLoading] = useState(true)
   const [openDrawer, setOpenDrawer] = useState(false)
@@ -32,12 +33,14 @@ export default function FinanceBudget({ searchQuery, theme }) {
   const load = async () => {
     setLoading(true)
     try {
-      const [bRes, pRes] = await Promise.all([
+      const [bRes, pRes, dRes] = await Promise.all([
         financeApi.budgets({ search: searchQuery }),
         financeApi.periods(),
+        financeApi.categories({ group_code: 'phong_ban' }),
       ])
       setBudgets(bRes.data || [])
       setPeriods(pRes.data || [])
+      setDepartments(dRes.data || [])
     } catch (e) {
       console.error(e)
     } finally {
@@ -245,7 +248,12 @@ export default function FinanceBudget({ searchQuery, theme }) {
                 </div>
                 <div>
                   <label>Phòng ban</label>
-                  <input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} />
+                  <select value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })}>
+                    <option value="">-- Chọn phòng ban --</option>
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.name}>{d.name}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
               <div className="form-group" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
