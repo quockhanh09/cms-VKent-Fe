@@ -115,7 +115,7 @@ export default function UserManagement() {
 
   const openPermModal = (u) => {
     setPermUser(u)
-    const perms = {}
+    const perms = { __level__: 'none' }
     FINANCE_MODULES.forEach((m) => {
       perms[m.key] = getUserPerm(u.id, m.key)
     })
@@ -162,7 +162,8 @@ export default function UserManagement() {
     if (!permUser) return
     setSaving(true)
     try {
-      for (const [moduleKey, level] of Object.entries(permForm)) {
+      const entries = Object.entries(permForm).filter(([k]) => k !== '__level__')
+      for (const [moduleKey, level] of entries) {
         await financeModulePermissionApi.set(permUser.id, moduleKey, level)
       }
       setShowPermModal(false)
@@ -364,6 +365,25 @@ export default function UserManagement() {
               {permUser.is_system || permUser.is_immutable ? 'Tài khoản hệ thống có toàn quyền, không thể thay đổi.' : 'Chọn cấp quyền cho từng chức năng: Sửa (thêm/xóa/sửa), Duyệt/Từ chối, Xem (chỉ xem), Không.'}
             </p>
             <form onSubmit={(e) => { e.preventDefault(); handleSavePerms() }}>
+              <div style={{ marginBottom: 12 }}>
+                <label style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>Cấp quyền lớn</label>
+                <select
+                  value={permForm.__level__ || 'none'}
+                  onChange={(e) => {
+                    const v = e.target.value
+                    const map = { PH1: 'edit', PH2: 'view', PH3: 'none' }
+                    const next = {}
+                    FINANCE_MODULES.forEach((m) => { next[m.key] = map[v] || 'none' })
+                    setPermForm({ ...next, __level__: v })
+                  }}
+                  style={{ padding: '4px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-main)' }}
+                >
+                  <option value="none">-- Chọn cấp quyền --</option>
+                  <option value="PH1">PH1 - Toàn quyền (Sửa/Duyệt)</option>
+                  <option value="PH2">PH2 - Có điều kiện (Xem)</option>
+                  <option value="PH3">PH3 - Không có quyền</option>
+                </select>
+              </div>
               <div style={{ marginBottom: 16 }}>
                 <h4 style={{ margin: '0 0 8px', fontSize: 14 }}>Quyền theo chức năng</h4>
                 <div className="table-wrap">
