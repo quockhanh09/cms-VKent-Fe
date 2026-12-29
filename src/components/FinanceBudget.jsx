@@ -62,7 +62,7 @@ export default function FinanceBudget({ searchQuery, theme }) {
 
   const handleCreate = () => {
     setEditing(null)
-    setForm({ code: '(tự sinh)', title: '', type: 'Thu', period_id: '', department: '', amount: '', planned_payment_date: '', status: 'pending', proposed_by: user?.full_name || '', contact_name: '', reason: '', note: '' })
+    setForm({ code: '(tự sinh)', title: '', type: 'Thu', period_id: '', department: '', amount: '', planned_payment_date: '', status: 'pending', proposed_by: user?.id || '', contact_name: '', reason: '', note: '' })
     setAttachments([])
     setNewAttachment({ doc_type: '', drive_url: '', file_name: '' })
     setMessage('')
