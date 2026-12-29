@@ -33,19 +33,24 @@ export default function FinanceBudget({ searchQuery, theme }) {
   const load = async () => {
     setLoading(true)
     try {
-      const [bRes, pRes, dRes] = await Promise.all([
-        financeApi.budgets({ search: searchQuery }),
-        financeApi.periods(),
-        branchesApi.list(),
-      ])
+      const bRes = await financeApi.budgets({ search: searchQuery })
       setBudgets(bRes.data || [])
+    } catch (e) {
+      console.error(e)
+    }
+    try {
+      const pRes = await financeApi.periods()
       setPeriods(pRes.data || [])
+    } catch (e) {
+      console.error(e)
+    }
+    try {
+      const dRes = await branchesApi.list()
       setDepartments(dRes.data || [])
     } catch (e) {
       console.error(e)
-    } finally {
-      setLoading(false)
     }
+    setLoading(false)
   }
 
   useEffect(() => { load() }, [searchQuery])
@@ -234,8 +239,8 @@ export default function FinanceBudget({ searchQuery, theme }) {
               </div>
               <div className="form-group">
                 <label>Kỳ kế toán</label>
-                <select value={form.period_id} onChange={(e) => setForm({ ...form, period_id: e.target.value })} required>
-                  <option value="">-- Chọn kỳ --</option>
+                  <select value={form.period_id} onChange={(e) => setForm({ ...form, period_id: e.target.value })}>
+                    <option value="">-- Chọn kỳ --</option>
                   {periods.map((p) => (
                     <option key={p.id} value={p.id}>{p.name} ({p.status})</option>
                   ))}
