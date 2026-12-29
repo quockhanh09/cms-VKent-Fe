@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 
 export default function Sidebar({ activeTab, setActiveTab, isOpen, onClose }) {
@@ -7,7 +7,12 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, onClose }) {
   const [openFinance, setOpenFinance] = useState(false)
   const [openAccount, setOpenAccount] = useState(true)
 
-  const canSeeFinance = isSystemUser() || hasPermission('finance.view')
+  const canSeeFinance = isSystemUser() || hasPermission('finance.view') || hasPermission('loan.read') || hasPermission('asset.read')
+
+  useEffect(() => {
+    if (activeTab.startsWith('finance-') || activeTab === 'roles') setOpenBusiness(true)
+    setOpenFinance(activeTab.startsWith('finance-') || activeTab === 'roles')
+  }, [activeTab])
 
   const handleSelect = (tab) => {
     setActiveTab(tab)
@@ -15,13 +20,20 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, onClose }) {
   }
 
   const FINANCE_SUBMENUS = [
-    { key: 'finance-dashboard', label: 'Trang chủ' },
-    { key: 'finance-budget', label: 'Dự toán' },
-    { key: 'finance-transactions', label: 'Thu - chi' },
-    { key: 'finance-balance', label: 'Số dư đầu kỳ - cuối kỳ' },
-    { key: 'finance-categories', label: 'Danh mục' },
-    { key: 'finance-audit', label: 'Nhật ký sửa đổi' },
+    { key: 'finance-dashboard', label: 'Trang chủ', permission: 'finance.view' },
+    { key: 'finance-budget', label: 'Dự toán', permission: 'finance.view' },
+    { key: 'finance-transactions', label: 'Thu - chi', permission: 'finance.view' },
+    { key: 'finance-balance', label: 'Số dư đầu kỳ - cuối kỳ', permission: 'finance.view' },
+    { key: 'finance-loans', label: 'Khoản vay', permission: 'loan.read' },
+    { key: 'finance-assets', label: 'Tài sản cố định', permission: 'asset.read' },
+    { key: 'finance-categories', label: 'Danh mục', permission: 'finance.view' },
+    { key: 'finance-audit', label: 'Nhật ký sửa đổi', permission: 'finance.audit.read' },
+    { key: 'roles', label: 'Phân quyền' },
   ]
+
+  const visibleFinanceMenus = FINANCE_SUBMENUS.filter(
+    (m) => !m.permission || isSystemUser() || hasPermission(m.permission)
+  )
 
   return (
     <>
@@ -91,7 +103,7 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, onClose }) {
                   </button>
                   {openFinance && (
                     <div className="nav-sub-list" style={{ paddingLeft: 14 }}>
-                      {FINANCE_SUBMENUS.map((m) => (
+                      {visibleFinanceMenus.map((m) => (
                         <button
                           key={m.key}
                           type="button"

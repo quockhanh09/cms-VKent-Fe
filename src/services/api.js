@@ -210,3 +210,20 @@ export const financeApi = {
   },
 };
 
+export const loansApi = {
+  list: () => api.get('/finance/loans'),
+  create: (data) => api.post('/finance/loans', data),
+  update: (id, data) => api.put(`/finance/loans/${id}`, data),
+  remove: (id) => api.delete(`/finance/loans/${id}`),
+  history: (id) => api.get(`/finance/loans/${id}/history`),
+  addDisbursement: (id, data) => api.post(`/finance/loans/${id}/disbursements`, data),
+  addRepayment: (id, data) => api.post(`/finance/loans/${id}/repayments`, data),
+};
+
+export const fixedAssetsApi = {
+  list: () => api.get('/finance/fixed-assets'),
+  create: (data) => api.post('/finance/fixed-assets', data),
+  update: (id, data) => api.put(`/finance/fixed-assets/${id}`, data),
+  remove: (id) => api.delete(`/finance/fixed-assets/${id}`),
+};
+

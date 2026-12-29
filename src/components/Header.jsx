@@ -7,6 +7,8 @@ const TAB_TITLES = {
   'finance-budget': 'Dự toán',
   'finance-transactions': 'Thu - chi',
   'finance-balance': 'Số dư đầu kỳ - cuối kỳ',
+  'finance-loans': 'Khoản vay',
+  'finance-assets': 'Tài sản cố định',
   'finance-categories': 'Danh mục',
   'finance-audit': 'Nhật ký sửa đổi',
   hr: 'Nhân sự',
