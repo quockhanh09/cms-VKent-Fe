@@ -21,6 +21,7 @@ export default function FinanceCategories({ searchQuery, theme }) {
   const [openForm, setOpenForm] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState({ group_code: '', object_type: '', code: '', name: '', description: '', parent_id: '', sort_order: 0, is_active: true })
+  const [file, setFile] = useState(null)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -37,6 +38,7 @@ export default function FinanceCategories({ searchQuery, theme }) {
   const handleNew = () => {
     setEditing(null)
     setForm({ group_code: group, object_type: '', code: '', name: '', description: '', parent_id: '', sort_order: 0, is_active: true })
+    setFile(null)
     setMessage('')
     setOpenForm(true)
   }
@@ -44,6 +46,7 @@ export default function FinanceCategories({ searchQuery, theme }) {
   const handleEdit = (it) => {
     setEditing(it)
     setForm({ ...it })
+    setFile(null)
     setMessage('')
     setOpenForm(true)
   }
@@ -62,16 +65,39 @@ export default function FinanceCategories({ searchQuery, theme }) {
     setMessage('')
     setSaving(true)
     try {
-      if (editing) {
-        await financeApi.updateCategory(editing.id, form)
+      if (file) {
+        const fd = new FormData()
+        Object.keys(form).forEach((k) => {
+          if (form[k] !== undefined && form[k] !== null) fd.append(k, form[k])
+        })
+        fd.append('file', file)
+        if (editing) {
+          await financeApi.updateCategory(editing.id, fd)
+        } else {
+          await financeApi.createCategory(fd)
+        }
       } else {
-        await financeApi.createCategory(form)
+        if (editing) {
+          await financeApi.updateCategory(editing.id, form)
+        } else {
+          await financeApi.createCategory(form)
+        }
       }
       setOpenForm(false)
       load()
     } catch (err) {
       setMessage(err.message || 'Lưu thất bại')
     } finally { setSaving(false) }
+  }
+
+  const handleRemoveFile = async (it) => {
+    if (!confirm('Gỡ file đính kèm?')) return
+    try {
+      const fd = new FormData()
+      fd.append('remove_file', 'true')
+      await financeApi.updateCategory(it.id, fd)
+      load()
+    } catch (e) { alert(e.message) }
   }
 
   if (loading) return <div className="card">Đang tải...</div>
@@ -101,7 +127,7 @@ export default function FinanceCategories({ searchQuery, theme }) {
         <div className="table-wrap">
           <table className="data-table">
             <thead>
-              <tr><th>Mã</th><th>Tên</th><th>Loại đối tượng</th><th>Mô tả</th><th>Sắp xếp</th><th>Trạng thái</th><th>Thao tác</th></tr>
+              <tr><th>Mã</th><th>Tên</th><th>Loại đối tượng</th><th>Mô tả</th>{group === 'loai_chung_tu' && <th>File đính kèm</th>}<th>Sắp xếp</th><th>Trạng thái</th><th>Thao tác</th></tr>
             </thead>
             <tbody>
               {items.map((it) => (
@@ -110,15 +136,41 @@ export default function FinanceCategories({ searchQuery, theme }) {
                   <td>{it.name || '-'}</td>
                   <td>{it.object_type || '-'}</td>
                   <td>{it.description || '-'}</td>
+                  {group === 'loai_chung_tu' && (
+                    <td>
+                      {it.file_name ? (
+                      <button type="button" className="btn-secondary" style={{ padding: '4px 8px', fontSize: 12 }} onClick={async () => {
+                        try {
+                          const token = localStorage.getItem('vkent_token');
+                          const res = await fetch(`${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : 'https://cms-vkent-be.onrender.com/api')}/finance/categories/${it.id}/download`, { headers: { Authorization: `Bearer ${token}` } });
+                          const blob = await res.blob();
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement('a');
+                          a.href = url;
+                          a.download = it.file_name;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        } catch (e) { alert(e.message); }
+                      }}>
+                        {it.file_name}
+                      </button>
+                    ) : (
+                        <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>-</span>
+                      )}
+                    </td>
+                  )}
                   <td>{it.sort_order ?? 0}</td>
                   <td><span className={`badge ${it.is_active ? 'badge-success' : 'badge-danger'}`}>{it.is_active ? 'Hoạt động' : 'Khóa'}</span></td>
                   <td>
                     <button type="button" className="btn-secondary" style={{ padding: '4px 8px', fontSize: 12 }} onClick={() => handleEdit(it)}>Sửa</button>
+                    {group === 'loai_chung_tu' && it.file_name && (
+                      <button type="button" className="btn-secondary" style={{ padding: '4px 8px', fontSize: 12, marginLeft: 4 }} onClick={() => handleRemoveFile(it)}>Gỡ file</button>
+                    )}
                     <button type="button" className="btn-secondary" style={{ padding: '4px 8px', fontSize: 12, marginLeft: 4, color: 'var(--danger-text)' }} onClick={() => handleDelete(it.id)}>Xóa</button>
                   </td>
                 </tr>
               ))}
-              {items.length === 0 && <tr><td colSpan="7" style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 16 }}>Chưa có danh mục trong nhóm này</td></tr>}
+              {items.length === 0 && <tr><td colSpan={group === 'loai_chung_tu' ? 8 : 7} style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 16 }}>Chưa có danh mục trong nhóm này</td></tr>}
             </tbody>
           </table>
         </div>
@@ -156,6 +208,17 @@ export default function FinanceCategories({ searchQuery, theme }) {
                 <label>Mô tả</label>
                 <input value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} />
               </div>
+              {group === 'loai_chung_tu' && (
+                <div className="form-group">
+                  <label>File đính kèm</label>
+                  <input type="file" onChange={(e) => setFile(e.target.files[0] || null)} />
+                  {editing?.file_name && !file && (
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
+                      File hiện tại: {editing.file_name}
+                    </div>
+                  )}
+                </div>
+              )}
               <div className="form-group">
                 <label>Cha (dành cho danh mục cấp bậc)</label>
                 <input value={form.parent_id || ''} onChange={(e) => setForm({ ...form, parent_id: e.target.value })} />

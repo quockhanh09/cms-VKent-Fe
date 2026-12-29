@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { financeApi, fixedAssetsApi } from '../services/api'
+import { moneyFmt, moneyParse } from '../utils/money'
 
 const money = (v) => `${Number(v || 0).toLocaleString('vi-VN')} ₫`
 
@@ -193,7 +194,7 @@ export default function FixedAssets() {
                 </div>
                 <div className="form-group">
                   <label>Giá trị tài sản (₫) *</label>
-                  <input required type="number" min="0" step="0.01" value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} />
+                  <input required type="text" value={moneyFmt(form.value)} onChange={(e) => setForm({ ...form, value: moneyParse(e.target.value) })} />
                 </div>
                 <div className="form-group">
                   <label>Trạng thái sở hữu</label>

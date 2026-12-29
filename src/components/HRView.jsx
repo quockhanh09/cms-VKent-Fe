@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useAuth } from '../contexts/AuthContext'
 import { staffApi, hrApi, auditApi } from '../services/api'
 
 const LANG = {
@@ -139,6 +140,7 @@ const LANG = {
 }
 
 export default function HRView({ searchQuery }) {
+  const { hasPermission } = useAuth()
   const [lang, setLang] = useState('vi')
   const [staff, setStaff] = useState([])
   const [loading, setLoading] = useState(true)
@@ -306,9 +308,11 @@ export default function HRView({ searchQuery }) {
           <button type="button" className="btn-secondary" onClick={handleExport}>
             {t.export}
           </button>
-          <button type="button" className="btn-primary" onClick={() => setShowModal(true)}>
-            {t.add}
-          </button>
+          {hasPermission('users.create') && (
+            <button type="button" className="btn-primary" onClick={() => setShowModal(true)}>
+              {t.add}
+            </button>
+          )}
         </div>
       </div>
 
@@ -531,7 +535,7 @@ export default function HRView({ searchQuery }) {
                       <option value="intern">Intern</option>
                     </select>
                   </div>
-                  <button type="submit" className="btn-primary">{t.save}</button>
+                  {hasPermission('users.create') && <button type="submit" className="btn-primary">{t.save}</button>}
                 </form>
                 <div className="table-wrap">
                   <table className="data-table">
@@ -565,7 +569,7 @@ export default function HRView({ searchQuery }) {
                     <label>{t.checkOut}</label>
                     <input type="time" value={attendanceForm.check_out} onChange={(e) => setAttendanceForm({ ...attendanceForm, check_out: e.target.value })} />
                   </div>
-                  <button type="submit" className="btn-primary">{t.save}</button>
+                  {hasPermission('users.create') && <button type="submit" className="btn-primary">{t.save}</button>}
                 </form>
                 <div className="table-wrap">
                   <table className="data-table">
@@ -608,7 +612,7 @@ export default function HRView({ searchQuery }) {
                     <label>{t.reason}</label>
                     <input value={leaveForm.reason} onChange={(e) => setLeaveForm({ ...leaveForm, reason: e.target.value })} />
                   </div>
-                  <button type="submit" className="btn-primary">{t.save}</button>
+                  {hasPermission('users.create') && <button type="submit" className="btn-primary">{t.save}</button>}
                 </form>
                 <div className="table-wrap">
                   <table className="data-table">
@@ -644,7 +648,7 @@ export default function HRView({ searchQuery }) {
                     <label>{t.handoverDate}</label>
                     <input type="date" value={assetForm.handover_date} onChange={(e) => setAssetForm({ ...assetForm, handover_date: e.target.value })} />
                   </div>
-                  <button type="submit" className="btn-primary">{t.save}</button>
+                  {hasPermission('users.create') && <button type="submit" className="btn-primary">{t.save}</button>}
                 </form>
                 <div className="table-wrap">
                   <table className="data-table">
@@ -675,7 +679,7 @@ export default function HRView({ searchQuery }) {
                     <label>{t.docType}</label>
                     <input value={form.doc_type || ''} onChange={(e) => setForm({ ...form, doc_type: e.target.value })} />
                   </div>
-                  <button type="submit" className="btn-primary">{t.upload}</button>
+                  {hasPermission('users.create') && <button type="submit" className="btn-primary">{t.upload}</button>}
                 </form>
                 <div className="table-wrap">
                   <table className="data-table">
@@ -731,7 +735,7 @@ export default function HRView({ searchQuery }) {
               </div>
               <div className="form-actions">
                 <button type="button" className="btn-secondary" onClick={() => setShowModal(false)}>{t.cancel}</button>
-                <button type="submit" className="btn-primary" disabled={saving}>{saving ? '...' : t.save}</button>
+                <button type="submit" className="btn-primary" disabled={saving || !hasPermission('users.create')}>{saving ? '...' : t.save}</button>
               </div>
             </form>
           </div>

@@ -180,6 +180,13 @@ export const modulePermissionApi = {
     api.delete(`/module-permissions/user/${userId}/branch/${branchId}`),
 };
 
+export const financeModulePermissionApi = {
+  list: (userId) => api.get(`/finance-module-permissions/user/${userId}`),
+  set: (userId, module_key, permission_level) =>
+    api.put(`/finance-module-permissions/user/${userId}`, { module_key, permission_level }),
+  matrix: () => api.get('/finance-module-permissions/matrix'),
+};
+
 export const auditApi = {
   list: (params = {}) => {
     const qs = new URLSearchParams(params).toString();
@@ -221,8 +228,22 @@ export const financeApi = {
     const qs = new URLSearchParams(params).toString();
     return api.get(`/finance/categories${qs ? '?' + qs : ''}`);
   },
-  createCategory: (data) => api.post('/finance/categories', data),
-  updateCategory: (id, data) => api.put(`/finance/categories/${id}`, data),
+  createCategory: (formData) => {
+    const token = localStorage.getItem('vkent_token');
+    return fetch(`${API_BASE}/finance/categories`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
+    }).then((r) => r.json());
+  },
+  updateCategory: (id, formData) => {
+    const token = localStorage.getItem('vkent_token');
+    return fetch(`${API_BASE}/finance/categories/${id}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
+    }).then((r) => r.json());
+  },
   deleteCategory: (id) => api.delete(`/finance/categories/${id}`),
   audit: (params = {}) => {
     const qs = new URLSearchParams(params).toString();

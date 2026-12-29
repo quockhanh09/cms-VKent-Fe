@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { loansApi } from '../services/api'
+import { moneyFmt, moneyParse } from '../utils/money'
 
 const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const todayISO = () => toISO(new Date())
@@ -345,7 +346,7 @@ export default function Loans({ onOpenTransaction }) {
                 </div>
                 <div className="form-group">
                   <label>Tổng hạn mức vay (₫) *</label>
-                  <input required type="number" min="0" step="0.01" value={form.total_limit} onChange={(e) => setForm({ ...form, total_limit: e.target.value })} />
+                  <input required type="text" value={moneyFmt(form.total_limit)} onChange={(e) => setForm({ ...form, total_limit: moneyParse(e.target.value) })} />
                 </div>
                 <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                   <label>Mục đích giải ngân (lương, thanh toán hợp đồng, ...)</label>
@@ -391,7 +392,7 @@ export default function Loans({ onOpenTransaction }) {
                         {(form.disbursements || []).map((d, idx) => (
                           <tr key={idx}>
                             <td><input type="date" value={d.date} onChange={(e) => updateDisb(idx, { date: e.target.value })} /></td>
-                            <td><input type="number" min="0" step="0.01" value={d.amount} onChange={(e) => updateDisb(idx, { amount: e.target.value })} /></td>
+                            <td><input type="text" value={moneyFmt(d.amount)} onChange={(e) => updateDisb(idx, { amount: moneyParse(e.target.value) })} /></td>
                             <td>
                               <select value={d.disbursement_type || form.disbursement_type} onChange={(e) => updateDisb(idx, { disbursement_type: e.target.value })}>
                                 {LOAN_DISBURSEMENT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
@@ -467,7 +468,7 @@ export default function Loans({ onOpenTransaction }) {
                     </div>
                     <div className="form-group">
                       <label>Số tiền (₫) *</label>
-                      <input type="number" min="0" step="0.01" required value={disbForm.amount} onChange={(e) => setDisbForm({ ...disbForm, amount: e.target.value })} />
+                      <input type="text" required value={moneyFmt(disbForm.amount)} onChange={(e) => setDisbForm({ ...disbForm, amount: moneyParse(e.target.value) })} />
                     </div>
                     <div className="form-group">
                       <label>Loại giải ngân</label>
@@ -498,7 +499,7 @@ export default function Loans({ onOpenTransaction }) {
                     </div>
                     <div className="form-group">
                       <label>Số tiền (₫) *</label>
-                      <input type="number" min="0" step="0.01" required value={repayForm.amount} onChange={(e) => setRepayForm({ ...repayForm, amount: e.target.value })} />
+                      <input type="text" required value={moneyFmt(repayForm.amount)} onChange={(e) => setRepayForm({ ...repayForm, amount: moneyParse(e.target.value) })} />
                     </div>
                     <div className="form-group">
                       <label>Ghi chú</label>

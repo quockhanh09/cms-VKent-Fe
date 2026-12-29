@@ -1,15 +1,25 @@
 import { useState, useEffect } from 'react'
-import { usersApi, rolesApi, branchesApi, staffApi, modulePermissionApi } from '../services/api'
+import { usersApi, rolesApi, branchesApi, staffApi, financeModulePermissionApi } from '../services/api'
 
 const PERM_LABELS = { none: 'Không', view: 'Xem', edit: 'Sửa' }
 const PERM_COLORS = { none: 'var(--text-muted)', view: 'var(--accent-2)', edit: 'var(--accent-1)' }
+
+const FINANCE_MODULES = [
+  { key: 'budget', label: 'Dự toán' },
+  { key: 'transaction', label: 'Thu – Chi' },
+  { key: 'balance', label: 'Số dư đầu kỳ – cuối kỳ' },
+  { key: 'loan', label: 'Khoản vay' },
+  { key: 'asset', label: 'Tài sản cố định' },
+  { key: 'category', label: 'Danh mục' },
+  { key: 'audit', label: 'Nhật ký sửa đổi' },
+]
 
 export default function UserManagement() {
   const [users, setUsers] = useState([])
   const [roles, setRoles] = useState([])
   const [branches, setBranches] = useState([])
   const [staffList, setStaffList] = useState([])
-  const [permMatrix, setPermMatrix] = useState({ users: [], branches: [] })
+  const [permMatrix, setPermMatrix] = useState({ users: [], modules: [] })
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
   const [showPermModal, setShowPermModal] = useState(false)
@@ -36,13 +46,13 @@ export default function UserManagement() {
         rolesApi.list(),
         branchesApi.list(),
         staffApi.list(),
-        modulePermissionApi.matrix(),
+        financeModulePermissionApi.matrix(),
       ])
       setUsers(u.data || [])
       setRoles(r.data || [])
       setBranches(b.data || [])
       setStaffList((s.data || []).filter((st) => !st.user_id))
-      setPermMatrix(m.data || { users: [], branches: [] })
+      setPermMatrix(m.data || { users: [], modules: [] })
     } catch (err) {
       console.error(err)
     } finally {
@@ -52,10 +62,10 @@ export default function UserManagement() {
 
   useEffect(() => { load() }, [])
 
-  const getUserPerm = (userId, branchId) => {
+  const getUserPerm = (userId, moduleKey) => {
     const row = permMatrix.users.find((u) => u.id === userId)
     if (!row) return 'none'
-    const p = row.module_permissions.find((mp) => mp.branch_id === branchId)
+    const p = row.finance_module_permissions.find((mp) => mp.module_key === moduleKey)
     return p ? p.permission_level : 'none'
   }
 
@@ -101,8 +111,8 @@ export default function UserManagement() {
   const openPermModal = (u) => {
     setPermUser(u)
     const perms = {}
-    permMatrix.branches.forEach((b) => {
-      perms[b.id] = getUserPerm(u.id, b.id)
+    FINANCE_MODULES.forEach((m) => {
+      perms[m.key] = getUserPerm(u.id, m.key)
     })
     setPermForm(perms)
     setShowPermModal(true)
@@ -147,8 +157,8 @@ export default function UserManagement() {
     if (!permUser) return
     setSaving(true)
     try {
-      for (const [branchId, level] of Object.entries(permForm)) {
-        await modulePermissionApi.set(permUser.id, parseInt(branchId, 10), level)
+      for (const [moduleKey, level] of Object.entries(permForm)) {
+        await financeModulePermissionApi.set(permUser.id, moduleKey, level)
       }
       setShowPermModal(false)
       load()
@@ -344,36 +354,42 @@ export default function UserManagement() {
       {showPermModal && permUser && (
         <div className="modal-overlay" onClick={() => setShowPermModal(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 640, maxHeight: '85vh', overflow: 'auto' }}>
-            <h3 style={{ marginTop: 0 }}>Phân quyền phân hệ - {permUser.full_name}</h3>
+            <h3 style={{ marginTop: 0 }}>Phân quyền chức năng tài chính - {permUser.full_name}</h3>
             <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16 }}>
-              {permUser.is_system || permUser.is_immutable ? 'Tài khoản hệ thống có toàn quyền, không thể thay đổi.' : 'Chọn cấp quyền cho từng phân hệ: Sửa (thêm/xóa/sửa), Xem (chỉ xem), Không.'}
+              {permUser.is_system || permUser.is_immutable ? 'Tài khoản hệ thống có toàn quyền, không thể thay đổi.' : 'Chọn cấp quyền cho từng chức năng: Sửa (thêm/xóa/sửa), Duyệt/Từ chối, Xem (chỉ xem), Không.'}
             </p>
             <form onSubmit={(e) => { e.preventDefault(); handleSavePerms() }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, maxHeight: '60vh', overflow: 'auto' }}>
-                {permMatrix.branches.map((b) => {
-                  const isSystem = permUser.is_system === true || permUser.is_immutable === true
-                  const current = getUserPerm(permUser.id, b.id)
-                  return (
-                    <div key={b.id} className="form-group" style={{ marginBottom: 12 }}>
-                      <label style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>
-                        {b.name} ({b.code})
-                      </label>
-                      <select
-                        value={isSystem ? 'edit' : permForm[b.id] || 'none'}
-                        disabled={isSystem}
-                        onChange={(e) => setPermForm({ ...permForm, [b.id]: e.target.value })}
-                        style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-main)' }}
-                      >
-                        <option value="none">Không</option>
-                        <option value="view">Xem (chỉ xem)</option>
-                        <option value="edit">Sửa (thêm/xóa/sửa)</option>
-                      </select>
-                      {isSystem && (
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Hệ thống - Toàn quyền</div>
-                      )}
-                    </div>
-                  )
-                })}
+              <div style={{ marginBottom: 16 }}>
+                <h4 style={{ margin: '0 0 8px', fontSize: 14 }}>Quyền theo chức năng</h4>
+                <div className="table-wrap">
+                  <table className="data-table" style={{ fontSize: 12 }}>
+                    <thead>
+                      <tr><th>Chức năng</th><th style={{ width: 140 }}>Quyền</th></tr>
+                    </thead>
+                    <tbody>
+                      {FINANCE_MODULES.map((m) => {
+                        const cur = permForm[m.key] || 'none'
+                        return (
+                          <tr key={m.key}>
+                            <td>{m.label}</td>
+                            <td>
+                              <select
+                                value={cur}
+                                onChange={(e) => setPermForm({ ...permForm, [m.key]: e.target.value })}
+                                style={{ padding: '4px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-main)' }}
+                              >
+                                <option value="none">Không</option>
+                                <option value="view">Xem</option>
+                                <option value="edit">Sửa (thêm/xóa/sửa)</option>
+                                <option value="approve">Duyệt/Từ chối</option>
+                              </select>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
               <div className="form-actions" style={{ marginTop: 16 }}>
                 <button type="button" className="btn-secondary" onClick={() => setShowPermModal(false)}>Hủy</button>
